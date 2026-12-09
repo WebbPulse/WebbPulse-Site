@@ -8,15 +8,13 @@ on:
     branches: [main, staging]
   push:
     branches: [staging, main]
-    paths:
-      - "terraform/**"
 
 permissions:
   contents: read
 
 concurrency:
   group: e2e-${{ github.event_name }}-${{ github.event.workflow_run.head_branch || github.ref_name }}-${{ github.event.workflow_run.head_sha || github.sha }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   e2e:
@@ -26,7 +24,7 @@ jobs:
       actions: read
       id-token: write
       checks: write
-    uses: WebbPulse/.github/.github/workflows/e2e.yml@v3
+    uses: WebbPulse/.github/.github/workflows/e2e.yml@db5a42c5cfc5bf7ac8fdf003931b9850192e1366 # v3.41.0
     with:
       deploy-workflows: "Deploy Site"
       terraform-workspaces: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && 'WebbPulse-Site' || 'WebbPulse-Site-staging' }}
