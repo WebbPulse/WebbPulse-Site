@@ -1,6 +1,5 @@
 locals {
   company_site_domains_enabled = var.staging_profile == "full" && var.route53_zone_id != null
-  company_site_count           = local.company_site_domains_enabled ? 1 : 0
 
   company_site_domain    = var.environment == "production" ? "webbpulse.com" : "staging.webbpulse.com"
   company_site_www_host  = "www.${local.company_site_domain}"
