@@ -41,27 +41,11 @@ locals {
       }
     },
   ]
-
-  github_actions_gate_statements = [for statement in [
-    {
-      sid       = "E2EReadGateSigningKey"
-      actions   = ["ssm:GetParameter"]
-      resources = [one(module.company_site_gate[*].signing_key_ssm_parameter_arn)]
-    },
-    {
-      sid       = "E2EDecryptGateSigningKey"
-      actions   = ["kms:Decrypt"]
-      resources = [data.aws_kms_alias.ssm.target_key_arn]
-      condition = {
-        StringEquals = { "kms:ViaService" = ["ssm.${var.aws_region}.amazonaws.com"] }
-      }
-    },
-  ] : statement if local.company_site_gate_enabled]
 }
 
 module "github_actions_deploy_role" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/github-actions-role"
-  version = "~> 2.39"
+  version = "~> 2.50"
 
   role_name        = "${local.prefix}-site-github-actions-deploy"
   role_description = "Deploys the company site from WebbPulse/WebbPulse-Site and runs its e2e suite."
@@ -73,7 +57,7 @@ module "github_actions_deploy_role" {
     "${local.repository_subject}:environment:production",
   ]
 
-  policy_statements = concat(local.github_actions_codeartifact_statements, local.github_actions_gate_statements)
+  policy_statements = concat(local.github_actions_codeartifact_statements, flatten(module.company_site_gate[*].ci_reader_policy_statements))
 
   spa_deploy = {
     bucket_arns       = [module.company_site.bucket_arn]
@@ -83,7 +67,7 @@ module "github_actions_deploy_role" {
 
 module "github_actions_ci_role" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/github-actions-role"
-  version = "~> 2.39"
+  version = "~> 2.50"
 
   role_name        = "${local.prefix}-site-github-actions-ci"
   role_description = "Read-only CodeArtifact access for pull request CI in WebbPulse/WebbPulse-Site."
