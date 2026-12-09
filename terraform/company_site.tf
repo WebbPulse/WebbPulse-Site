@@ -21,7 +21,7 @@ locals {
 
 module "company_site_dns" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/staging-dns"
-  version = "~> 2.39"
+  version = "~> 2.50"
 
   providers = {
     aws        = aws
@@ -35,7 +35,7 @@ module "company_site_dns" {
 
 module "company_site_certificate" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/acm-certificate"
-  version = "~> 2.39"
+  version = "~> 2.50"
 
   providers = {
     aws         = aws.us_east_1
@@ -54,7 +54,7 @@ module "company_site_gate" {
   count = local.company_site_gate_count
 
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/staging-access-gate"
-  version = "~> 2.39"
+  version = "~> 2.50"
 
   name             = "${local.prefix}-site"
   cookie_domain    = local.company_site_domain
@@ -83,7 +83,7 @@ resource "aws_cloudfront_function" "company_site" {
 
 module "company_site" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/spa-frontend"
-  version = "~> 2.39"
+  version = "~> 2.50"
 
   name    = "${local.prefix}-site"
   comment = "WebbPulse company site"
@@ -97,15 +97,7 @@ module "company_site" {
     content_security_policy = { mode = "enforce" }
   }
 
-  access_gate = local.company_site_gate_enabled ? {
-    key_group_id                                           = module.company_site_gate[0].key_group_id
-    viewer_request_function_arn                            = module.company_site_gate[0].viewer_request_function_arn
-    login_origin_domain_name                               = module.company_site_gate[0].login_origin_domain_name
-    login_origin_access_control_id                         = module.company_site_gate[0].login_origin_access_control_id
-    auth_path_pattern                                      = module.company_site_gate[0].auth_path_pattern
-    cache_policy_id_caching_disabled                       = module.company_site_gate[0].cache_policy_id_caching_disabled
-    origin_request_policy_id_all_viewer_except_host_header = module.company_site_gate[0].origin_request_policy_id_all_viewer_except_host_header
-  } : null
+  access_gate = one(module.company_site_gate[*].spa_frontend_access_gate)
 
   create_dns_records = false
 }
