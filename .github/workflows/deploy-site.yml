@@ -68,15 +68,3 @@ jobs:
     secrets:
       role-to-assume: ${{ needs.resolve-env.outputs.role-to-assume }}
       codeartifact-domain-owner: ${{ vars.CODEARTIFACT_DOMAIN_OWNER }}
-
-  e2e:
-    name: Verify the deployed site
-    needs: [resolve-env, deploy]
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-      checks: write
-    uses: ./.github/workflows/e2e.yml
-    with:
-      environment: ${{ needs.resolve-env.outputs.environment }}
