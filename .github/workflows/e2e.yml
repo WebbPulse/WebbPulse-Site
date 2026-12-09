@@ -32,7 +32,7 @@ jobs:
       terraform-workspaces: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && 'WebbPulse-Site' || 'WebbPulse-Site-staging' }}
       working-directory: e2e
       e2e-directory: tests
-      install-command: uv lock --upgrade-package webbpulse && uv sync --locked --only-group e2e
+      install-command: uv sync --locked --only-group e2e
       pytest-args: "-p no:cacheprovider"
       codeartifact-domain: webbpulse
       read-only-environments: "production,staging"
