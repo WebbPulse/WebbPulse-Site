@@ -2,6 +2,11 @@ variable "aws_region" {
   description = "AWS region to deploy resources into"
   type        = string
   default     = "us-west-2"
+
+  validation {
+    condition     = can(regex("^[a-z]{2}(-gov)?-[a-z]+-[0-9]$", var.aws_region))
+    error_message = "aws_region must be an AWS region name such as us-west-2"
+  }
 }
 
 variable "environment" {
@@ -86,4 +91,9 @@ variable "staging_access_users" {
   description = "Email addresses allowed through the staging access gate, each invited as a Cognito user"
   type        = list(string)
   default     = []
+
+  validation {
+    condition     = alltrue([for user in var.staging_access_users : can(regex("^[^@[:space:]]+@[^@[:space:]]+\\.[a-z]{2,}$", user))])
+    error_message = "staging_access_users must contain only email addresses"
+  }
 }
