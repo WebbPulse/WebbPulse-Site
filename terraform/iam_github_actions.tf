@@ -51,7 +51,7 @@ locals {
     {
       sid       = "E2EDecryptGateSigningKey"
       actions   = ["kms:Decrypt"]
-      resources = ["arn:aws:kms:${var.aws_region}:${data.aws_caller_identity.current.account_id}:key/*"]
+      resources = [data.aws_kms_alias.ssm.target_key_arn]
       condition = {
         StringEquals = { "kms:ViaService" = ["ssm.${var.aws_region}.amazonaws.com"] }
       }
