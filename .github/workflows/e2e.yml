@@ -46,7 +46,7 @@ jobs:
       actions: read
       id-token: write
       checks: write
-    uses: WebbPulse/.github/.github/workflows/e2e.yml@f43ba9f19d6693154f810cb346980757f6b6d2b5 # v3.46.0
+    uses: WebbPulse/.github/.github/workflows/e2e.yml@5f57201bdf8826c6d8426e6889fa1b6bd8e216e7 # v3.47.1
     with:
       sha: ${{ inputs.sha }}
       deploy-workflows: "Deploy Site"

@@ -1,4 +1,10 @@
-/** The WebbPulse mark: a flat line with a single beat. */
+/**
+ * The WebbPulse mark: a flat line with a single beat.
+ *
+ * @param props - The component props.
+ * @param props.className - Optional class for the SVG element.
+ * @returns The mark as an inline SVG.
+ */
 export function PulseMark({ className }: { className?: string }) {
   return (
     <svg
@@ -19,7 +25,13 @@ export function PulseMark({ className }: { className?: string }) {
   );
 }
 
-/** A wide pulse line that spans the hero copy at any width. */
+/**
+ * A wide pulse line that spans the hero copy at any width.
+ *
+ * @param props - The component props.
+ * @param props.className - Optional class for the SVG element.
+ * @returns The pulse line as an inline SVG.
+ */
 export function HeroPulse({ className }: { className?: string }) {
   return (
     <svg

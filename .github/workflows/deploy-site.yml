@@ -51,7 +51,7 @@ jobs:
     name: Build and publish the site
     needs: resolve-env
     if: needs.resolve-env.outputs.deploy == 'true'
-    uses: WebbPulse/.github/.github/workflows/spa-deploy.yml@v3
+    uses: WebbPulse/.github/.github/workflows/spa-deploy.yml@5f57201bdf8826c6d8426e6889fa1b6bd8e216e7 # v3.47.1
     permissions:
       id-token: write
       contents: read
