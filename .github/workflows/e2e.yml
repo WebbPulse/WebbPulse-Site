@@ -2,6 +2,12 @@ name: E2E
 
 on:
   workflow_dispatch:
+    inputs:
+      sha:
+        description: "Deployed commit to verify and publish the check run on. Empty verifies the dispatched ref."
+        type: string
+        required: false
+        default: ""
   workflow_run:
     workflows: [Deploy Site]
     types: [completed]
@@ -13,19 +19,36 @@ permissions:
   contents: read
 
 concurrency:
-  group: e2e-${{ github.event_name }}-${{ github.event.workflow_run.head_branch || github.ref_name }}-${{ github.event.workflow_run.head_sha || github.sha }}
+  group: e2e-${{ github.event_name }}-${{ github.event.workflow_run.head_branch || github.ref_name }}-${{ github.event.workflow_run.head_sha || inputs.sha || github.sha }}
   cancel-in-progress: true
 
 jobs:
+  dispatch-staging:
+    name: Run the staging suite from the staging branch
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'staging' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch this workflow on staging for the deployed commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: gh workflow run e2e.yml --ref staging -f sha="$HEAD_SHA"
+
   e2e:
     name: Verify the deployed environment
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_branch != 'staging'
     permissions:
       contents: read
       actions: read
       id-token: write
       checks: write
-    uses: WebbPulse/.github/.github/workflows/e2e.yml@db5a42c5cfc5bf7ac8fdf003931b9850192e1366 # v3.41.0
+    uses: WebbPulse/.github/.github/workflows/e2e.yml@f43ba9f19d6693154f810cb346980757f6b6d2b5 # v3.46.0
     with:
+      sha: ${{ inputs.sha }}
       deploy-workflows: "Deploy Site"
       terraform-workspaces: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && 'WebbPulse-Site' || 'WebbPulse-Site-staging' }}
       working-directory: e2e
