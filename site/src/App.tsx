@@ -6,7 +6,14 @@ import {
 } from './content';
 import { HeroPulse, PulseMark } from './PulseMark';
 
-/** One product entry in the products ledger. */
+/**
+ * One product entry in the products ledger.
+ *
+ * @param props - The component props.
+ * @param props.product - The product to describe.
+ * @param props.index - The product's zero-based position in the ledger.
+ * @returns The product's list item.
+ */
 function ProductEntry({ product, index }: { product: Product; index: number }) {
   const headingId = `product-${product.name.toLowerCase()}`;
   return (
@@ -41,7 +48,11 @@ function ProductEntry({ product, index }: { product: Product; index: number }) {
   );
 }
 
-/** The WebbPulse landing page. */
+/**
+ * The WebbPulse landing page.
+ *
+ * @returns The whole page.
+ */
 export default function App() {
   return (
     <>
