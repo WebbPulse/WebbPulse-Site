@@ -48,7 +48,7 @@ jobs:
     permissions:
       id-token: write
       contents: read
-    uses: WebbPulse/.github/.github/workflows/typescript-ci.yml@v3
+    uses: WebbPulse/.github/.github/workflows/typescript-ci.yml@5f57201bdf8826c6d8426e6889fa1b6bd8e216e7 # v3.47.1
     with:
       node-version: "22"
       working-directory: site
@@ -59,6 +59,7 @@ jobs:
       typecheck-command: ""
       test-command: npm run test:run -- --coverage
       build-command: npm run build
+      run-playwright: true
       audit-level: moderate
       codeartifact-domain: webbpulse
       codeartifact-repository: npm
@@ -74,7 +75,7 @@ jobs:
     if: needs.changes.outputs.terraform == 'true'
     permissions:
       contents: read
-    uses: WebbPulse/.github/.github/workflows/terraform-lint.yml@f43ba9f19d6693154f810cb346980757f6b6d2b5 # v3.46.0
+    uses: WebbPulse/.github/.github/workflows/terraform-lint.yml@5f57201bdf8826c6d8426e6889fa1b6bd8e216e7 # v3.47.1
     with:
       tooling-ref: f43ba9f19d6693154f810cb346980757f6b6d2b5
 
@@ -126,13 +127,13 @@ jobs:
     name: Workflow lint
     permissions:
       contents: read
-    uses: WebbPulse/.github/.github/workflows/workflow-lint.yml@v3
+    uses: WebbPulse/.github/.github/workflows/workflow-lint.yml@5f57201bdf8826c6d8426e6889fa1b6bd8e216e7 # v3.47.1
 
   dependency-pins:
     name: Dependency pins
     permissions:
       contents: read
-    uses: WebbPulse/.github/.github/workflows/dependency-pins.yml@v3
+    uses: WebbPulse/.github/.github/workflows/dependency-pins.yml@5f57201bdf8826c6d8426e6889fa1b6bd8e216e7 # v3.47.1
 
   all-checks-passed:
     name: all-checks-passed

@@ -2,6 +2,8 @@ site/node_modules/
 site/dist/
 site/dist-ssr/
 site/coverage/
+site/playwright-report/
+site/test-results/
 site/.env
 site/.env.*
 
