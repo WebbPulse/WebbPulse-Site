@@ -3,8 +3,6 @@
  * so this entry neither imports the app nor hydrates React; it only starts
  * browser error reporting. The prerender step ships it only when a DSN was set
  * at build time.
- *
- * @module
  */
 import { startErrorReporting } from './errorReporting';
 
