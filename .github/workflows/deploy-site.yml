@@ -62,6 +62,11 @@ jobs:
       install-command: >-
         npm ci && { npm ls --depth=0 2>/dev/null | grep @webbpulse || true; }
       cache-dependency-path: site/package-lock.json
+      build-env-from-vars: >-
+        {"VITE_ERROR_REPORTING_DSN": "ERROR_REPORTING_DSN"}
+      build-env-json: >-
+        {"VITE_DEPLOY_ENVIRONMENT": "${{ needs.resolve-env.outputs.environment }}",
+        "VITE_RELEASE": "${{ github.sha }}"}
       s3-bucket: ${{ needs.resolve-env.outputs.s3-bucket }}
       cloudfront-distribution-id: ${{ needs.resolve-env.outputs.cloudfront-distribution-id }}
       invalidate-cloudfront: false

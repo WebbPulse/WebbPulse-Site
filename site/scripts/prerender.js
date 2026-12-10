@@ -2,48 +2,68 @@
  * Render the page to HTML at build time and write it into dist/index.html.
  * The page has no interactive parts, so the client bundle is dropped and the
  * stylesheet is inlined: the site ships as one HTML file plus static assets.
+ * When VITE_ERROR_REPORTING_DSN is set, the small error reporting entry and
+ * the chunks it loads are kept, and the page gets that one script tag.
  */
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { loadEnv } from 'vite';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = `${root}dist`;
 const ssrDir = `${root}dist-ssr`;
 const indexPath = `${dist}/index.html`;
-const placeholder = '<div id="root"></div>';
-const scriptTag = /\s*<script type="module"[^>]*><\/script>/g;
-const stylesheetTag =
-  /<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/g;
+const manifestDir = `${dist}/.vite`;
 
-const { render } = await import(`${ssrDir}/entry-server.js`);
+const {
+  assemblePage,
+  hasDsn,
+  parseManifest,
+  render,
+  reportingFiles,
+  stylesheetPaths,
+} = await import(`${ssrDir}/entry-server.js`);
 const template = await readFile(indexPath, 'utf8');
 
-if (!template.includes(placeholder)) {
-  throw new Error(`dist/index.html has no ${placeholder} to fill`);
+const stylesheets = new Map();
+for (const path of stylesheetPaths(template)) {
+  stylesheets.set(path, await readFile(`${dist}/${path}`, 'utf8'));
 }
 
-const stylesheets = [...template.matchAll(stylesheetTag)];
-let html = template.replace(scriptTag, '');
-for (const [tag, path] of stylesheets) {
-  const css = await readFile(`${dist}/${path}`, 'utf8');
-  html = html.replace(tag, () => `<style>${css.trim()}</style>`);
-}
-html = html.replace(placeholder, () => `<div id="root">${render()}</div>`);
-
-if (html.includes('<script') || html.includes('rel="stylesheet"')) {
-  throw new Error(
-    'dist/index.html still references a bundle after prerendering'
+const env = loadEnv('production', root, 'VITE_');
+const kept = new Set();
+if (hasDsn(env.VITE_ERROR_REPORTING_DSN)) {
+  const manifest = parseManifest(
+    JSON.parse(await readFile(`${manifestDir}/manifest.json`, 'utf8'))
   );
+  for (const file of reportingFiles(manifest)) {
+    kept.add(file);
+  }
 }
+const [reportingEntry] = kept;
+
+const html = assemblePage({
+  template,
+  appHtml: render(),
+  stylesheets,
+  reportingScript:
+    reportingEntry === undefined ? undefined : `/${reportingEntry}`,
+});
 
 await writeFile(indexPath, html);
 for (const name of await readdir(`${dist}/assets`)) {
-  if (name.endsWith('.js') || name.endsWith('.css')) {
+  const isBundle = name.endsWith('.js') || name.endsWith('.css');
+  if (isBundle && !kept.has(`assets/${name}`)) {
     await rm(`${dist}/assets/${name}`);
   }
 }
 if ((await readdir(`${dist}/assets`)).length === 0) {
   await rm(`${dist}/assets`, { recursive: true });
 }
+await rm(manifestDir, { recursive: true, force: true });
 await rm(ssrDir, { recursive: true, force: true });
-console.log('Prerendered dist/index.html');
+console.log(
+  kept.size === 0
+    ? 'Prerendered dist/index.html'
+    : `Prerendered dist/index.html with error reporting (${kept.size} files)`
+);
