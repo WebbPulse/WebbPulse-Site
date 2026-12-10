@@ -135,11 +135,19 @@ jobs:
       contents: read
     uses: WebbPulse/.github/.github/workflows/dependency-pins.yml@5f57201bdf8826c6d8426e6889fa1b6bd8e216e7 # v3.47.1
 
+  standards:
+    name: Standards
+    permissions:
+      contents: read
+    uses: WebbPulse/.github/.github/workflows/standards.yml@f1abd15f83d8ebc0137a58f0c103283cd3ceb67c # v3.51.0
+    with:
+      tooling-ref: f1abd15f83d8ebc0137a58f0c103283cd3ceb67c
+
   all-checks-passed:
     name: all-checks-passed
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [changes, site, terraform, e2e-collect, workflow-lint, dependency-pins]
+    needs: [changes, site, terraform, e2e-collect, workflow-lint, dependency-pins, standards]
     if: always()
     steps:
       - name: Fail unless every upstream job succeeded or was skipped
