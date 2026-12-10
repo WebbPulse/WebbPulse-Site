@@ -52,10 +52,7 @@ module "github_actions_deploy_role" {
 
   create_oidc_provider = true
 
-  subjects = [
-    "${local.repository_subject}:environment:staging",
-    "${local.repository_subject}:environment:production",
-  ]
+  subjects = ["${local.repository_subject}:environment:${var.environment}"]
 
   policy_statements = concat(local.github_actions_codeartifact_statements, flatten(module.company_site_gate[*].ci_reader_policy_statements))
 
