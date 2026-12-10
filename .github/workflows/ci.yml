@@ -74,9 +74,9 @@ jobs:
     if: needs.changes.outputs.terraform == 'true'
     permissions:
       contents: read
-    uses: WebbPulse/.github/.github/workflows/terraform-lint.yml@668bf4aa8351450b62b1b0b4f64efd6365db5958 # v3.42.0
+    uses: WebbPulse/.github/.github/workflows/terraform-lint.yml@f43ba9f19d6693154f810cb346980757f6b6d2b5 # v3.46.0
     with:
-      tooling-ref: 668bf4aa8351450b62b1b0b4f64efd6365db5958
+      tooling-ref: f43ba9f19d6693154f810cb346980757f6b6d2b5
 
   e2e-collect:
     name: E2E suite collects
