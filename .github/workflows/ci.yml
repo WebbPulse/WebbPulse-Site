@@ -48,7 +48,7 @@ jobs:
     permissions:
       id-token: write
       contents: read
-    uses: WebbPulse/.github/.github/workflows/typescript-ci.yml@v3
+    uses: WebbPulse/.github/.github/workflows/typescript-ci.yml@e555007ac829968f1bd94043c2d45393538fecbf # tw/web26-e2e-paths
     with:
       node-version: "22"
       working-directory: site
@@ -59,6 +59,7 @@ jobs:
       typecheck-command: ""
       test-command: npm run test:run -- --coverage
       build-command: npm run build
+      run-playwright: true
       audit-level: moderate
       codeartifact-domain: webbpulse
       codeartifact-repository: npm
