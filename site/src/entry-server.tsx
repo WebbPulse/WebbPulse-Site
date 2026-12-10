@@ -10,3 +10,11 @@ export function render(): string {
     </StrictMode>
   );
 }
+
+export { hasDsn } from './errorReporting';
+export {
+  assemblePage,
+  parseManifest,
+  reportingFiles,
+  stylesheetPaths,
+} from './prerender';
