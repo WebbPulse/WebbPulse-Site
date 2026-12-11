@@ -9,18 +9,27 @@ so the key never reaches the workflow or a test report.
 from __future__ import annotations
 
 import os
-from collections.abc import Iterator
+from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
+import boto3
 import httpx
 import pytest
+from webbpulse.e2e.gate import mint_gate_cookies
 
 from tests.target import SiteTarget
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 
 @pytest.fixture(scope="session")
 def site() -> SiteTarget:
-    """The deployed site, read from `E2E_WEB_BASE_URL` and `E2E_ENVIRONMENT`."""
+    """The deployed site, read from `E2E_WEB_BASE_URL` and `E2E_ENVIRONMENT`.
+
+    Returns:
+        The origin, hosts and environment of the deployed site.
+    """
     origin = os.environ["E2E_WEB_BASE_URL"].rstrip("/")
     host = urlsplit(origin).hostname or ""
     environment = os.environ.get("E2E_ENVIRONMENT", "staging")
@@ -36,15 +45,19 @@ def site() -> SiteTarget:
 
 @pytest.fixture(scope="session")
 def gate_cookie_values(site: SiteTarget) -> dict[str, str]:
-    """Minted access gate cookies on staging, an empty mapping where there is no gate."""
+    """Minted access gate cookies on staging, an empty mapping where there is no gate.
+
+    Args:
+        site: The deployed site, whose environment scopes the gate session.
+
+    Returns:
+        The gate cookie names mapped to their values.
+    """
     parameter = os.environ.get("E2E_GATE_SIGNING_KEY_SSM_PARAMETER", "")
     if not parameter:
         return {}
-    import boto3
-    from webbpulse.e2e.gate import mint_gate_cookies
-
     cookies = mint_gate_cookies(
-        ssm_client=boto3.session.Session(region_name=os.environ.get("E2E_AWS_REGION", "us-west-2")).client("ssm"),
+        ssm_client=boto3.Session(region_name=os.environ.get("E2E_AWS_REGION", "us-west-2")).client("ssm"),
         parameter_name=parameter,
         key_pair_id=os.environ["E2E_GATE_KEY_PAIR_ID"],
         domain=os.environ["E2E_GATE_COOKIE_DOMAIN"],
@@ -55,7 +68,14 @@ def gate_cookie_values(site: SiteTarget) -> dict[str, str]:
 
 @pytest.fixture(scope="session")
 def http(gate_cookie_values: dict[str, str]) -> Iterator[httpx.Client]:
-    """A client that never follows redirects and sends the gate session when there is one."""
+    """A client that never follows redirects and sends the gate session when there is one.
+
+    Args:
+        gate_cookie_values: The gate cookies to send, empty where there is no gate.
+
+    Yields:
+        The HTTP client, closed when the session ends.
+    """
     headers = {"cookie": "; ".join(f"{name}={value}" for name, value in gate_cookie_values.items())}
     with httpx.Client(follow_redirects=False, timeout=20.0, headers=headers if gate_cookie_values else None) as client:
         yield client
