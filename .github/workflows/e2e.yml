@@ -46,7 +46,7 @@ jobs:
       actions: read
       id-token: write
       checks: write
-    uses: WebbPulse/.github/.github/workflows/e2e.yml@198ae54cb29413056a04a9a55ce25f19e631b5f3 # v3.71.0
+    uses: WebbPulse/.github/.github/workflows/e2e.yml@15a4d5fffb34fd711b2c6946d0fd7c400dc3335c # v3.76.0
     with:
       sha: ${{ inputs.sha }}
       deploy-workflows: "Deploy Site"
@@ -57,3 +57,4 @@ jobs:
       pytest-args: "-p no:cacheprovider"
       codeartifact-domain: webbpulse
       read-only-environments: "production,staging"
+      zap-baseline: true
