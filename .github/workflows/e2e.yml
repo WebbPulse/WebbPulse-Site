@@ -46,7 +46,7 @@ jobs:
       actions: read
       id-token: write
       checks: write
-    uses: WebbPulse/.github/.github/workflows/e2e.yml@15a4d5fffb34fd711b2c6946d0fd7c400dc3335c # v3.76.0
+    uses: WebbPulse/.github/.github/workflows/e2e.yml@88039376f423846b2e55ab9057a673abdfbe07bb # v3.87.0
     with:
       sha: ${{ inputs.sha }}
       deploy-workflows: "Deploy Site"
@@ -58,3 +58,5 @@ jobs:
       codeartifact-domain: webbpulse
       read-only-environments: "production,staging"
       zap-baseline: true
+      zap-rules-file: .zap/rules.tsv
+      zap-fail-on: high
