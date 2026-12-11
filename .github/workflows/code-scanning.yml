@@ -15,7 +15,7 @@ concurrency:
 jobs:
   code-scanning:
     name: Code scanning
-    uses: WebbPulse/.github/.github/workflows/code-scanning.yml@a4ea37ca55e7b8961c7e7cf57fdfd0110683438e # tw/sec-3-codeql
+    uses: WebbPulse/.github/.github/workflows/code-scanning.yml@5f016842a2cb20e0cf9fb50ef754c8d446c23062 # tw/sec-3-codeql
     permissions:
       contents: read
       security-events: write
