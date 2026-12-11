@@ -1,6 +1,6 @@
 module "github_actions_deploy_role" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/github-actions-role"
-  version = "2.57.0"
+  version = "2.64.0"
 
   role_name        = "${local.prefix}-site-github-actions-deploy"
   role_description = "Deploys the company site from WebbPulse/WebbPulse-Site and runs its e2e suite."
@@ -23,7 +23,7 @@ module "github_actions_deploy_role" {
 
 module "github_actions_ci_role" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/github-actions-role"
-  version = "2.57.0"
+  version = "2.64.0"
 
   role_name        = "${local.prefix}-site-github-actions-ci"
   role_description = "Read-only CodeArtifact access for pull request CI in WebbPulse/WebbPulse-Site."
