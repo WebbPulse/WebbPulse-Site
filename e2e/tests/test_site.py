@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-import httpx
+from typing import TYPE_CHECKING
 
-from tests.target import SiteTarget
+if TYPE_CHECKING:
+    import httpx
+
+    from tests.target import SiteTarget
 
 
 def test_home_page_serves_the_landing_page(http: httpx.Client, site: SiteTarget) -> None:

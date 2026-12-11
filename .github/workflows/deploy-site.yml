@@ -16,47 +16,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  resolve-env:
-    name: Resolve deploy environment
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
-    outputs:
-      environment: ${{ steps.pick.outputs.environment }}
-      deploy: ${{ steps.pick.outputs.deploy }}
-      s3-bucket: ${{ vars.SITE_S3_BUCKET }}
-      cloudfront-distribution-id: ${{ vars.SITE_CLOUDFRONT_DISTRIBUTION_ID }}
-      role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-    steps:
-      - name: Pick the environment and check its variables
-        id: pick
-        env:
-          SITE_S3_BUCKET: ${{ vars.SITE_S3_BUCKET }}
-          AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-        run: |
-          set -euo pipefail
-          if [ -z "$SITE_S3_BUCKET" ] || [ -z "$AWS_DEPLOY_ROLE_ARN" ]; then
-            echo "::warning::SITE_S3_BUCKET or AWS_DEPLOY_ROLE_ARN is not set on this environment, so nothing is deployed. Set them from the company_site_bucket and github_actions_deploy_role_arn terraform outputs."
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-          fi
-          if [ "${{ github.ref_name }}" = "main" ]; then
-            echo "environment=production" >> "$GITHUB_OUTPUT"
-          else
-            echo "environment=staging" >> "$GITHUB_OUTPUT"
-          fi
-
   deploy:
     name: Build and publish the site
-    needs: resolve-env
-    if: needs.resolve-env.outputs.deploy == 'true'
-    uses: WebbPulse/.github/.github/workflows/spa-deploy.yml@5f57201bdf8826c6d8426e6889fa1b6bd8e216e7 # v3.47.1
+    uses: WebbPulse/.github/.github/workflows/spa-deploy.yml@198ae54cb29413056a04a9a55ce25f19e631b5f3 # v3.71.0
     permissions:
       id-token: write
       contents: read
     with:
-      environment: ${{ needs.resolve-env.outputs.environment }}
+      production-branch: main
+      production-environment: production
+      staging-environment: staging
+      bucket-variable: SITE_S3_BUCKET
+      distribution-variable: SITE_CLOUDFRONT_DISTRIBUTION_ID
+      role-arn-variable: AWS_DEPLOY_ROLE_ARN
+      codeartifact-domain-owner-variable: CODEARTIFACT_DOMAIN_OWNER
+      skip-unconfigured: true
       node-version: "22"
       working-directory: site
       install-command: >-
@@ -65,16 +39,11 @@ jobs:
       build-env-from-vars: >-
         {"VITE_ERROR_REPORTING_DSN": "ERROR_REPORTING_DSN"}
       build-env-json: >-
-        {"VITE_DEPLOY_ENVIRONMENT": "${{ needs.resolve-env.outputs.environment }}",
+        {"VITE_DEPLOY_ENVIRONMENT": "${{ github.ref_name == 'main' && 'production' || 'staging' }}",
         "VITE_RELEASE": "${{ github.sha }}"}
-      s3-bucket: ${{ needs.resolve-env.outputs.s3-bucket }}
-      cloudfront-distribution-id: ${{ needs.resolve-env.outputs.cloudfront-distribution-id }}
       invalidate-cloudfront: false
       aws-region: us-west-2
       codeartifact-domain: webbpulse
       codeartifact-repository: npm
       codeartifact-namespace: "@webbpulse"
       concurrency-group: site-deploy-${{ github.ref_name }}
-    secrets:
-      role-to-assume: ${{ needs.resolve-env.outputs.role-to-assume }}
-      codeartifact-domain-owner: ${{ vars.CODEARTIFACT_DOMAIN_OWNER }}
