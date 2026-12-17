@@ -100,21 +100,18 @@ jobs:
     permissions:
       contents: read
     uses: WebbPulse/.github/.github/workflows/workflow-lint.yml@v3
-    with:
 
   dependency-pins:
     name: Dependency pins
     permissions:
       contents: read
     uses: WebbPulse/.github/.github/workflows/dependency-pins.yml@v3
-    with:
 
   standards:
     name: Standards
     permissions:
       contents: read
     uses: WebbPulse/.github/.github/workflows/standards.yml@v3
-    with:
 
   all-checks-passed:
     name: all-checks-passed
