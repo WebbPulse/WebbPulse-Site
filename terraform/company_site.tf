@@ -61,8 +61,6 @@ module "company_site_gate" {
   additional_hosts = [local.company_site_www_host]
   allowed_emails   = var.staging_access_users
 
-  invite_login_url = "https://${local.company_site_domain}/"
-
   viewer_request_handler_js = local.company_site_handler_js
 }
 
