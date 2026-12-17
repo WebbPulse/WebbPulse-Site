@@ -43,7 +43,7 @@ jobs:
     permissions:
       id-token: write
       contents: read
-    uses: WebbPulse/.github/.github/workflows/typescript-ci.yml@198ae54cb29413056a04a9a55ce25f19e631b5f3 # v3.71.0
+    uses: WebbPulse/.github/.github/workflows/typescript-ci.yml@v3
     with:
       node-version: "22"
       working-directory: site
@@ -60,7 +60,6 @@ jobs:
       codeartifact-repository: npm
       codeartifact-namespace: "@webbpulse"
       aws-region: us-west-2
-      tooling-ref: 198ae54cb29413056a04a9a55ce25f19e631b5f3
     secrets:
       role-to-assume: ${{ vars.CI_AWS_ROLE_ARN || vars.CODEARTIFACT_READ_ROLE_ARN }}
       codeartifact-domain-owner: ${{ vars.CODEARTIFACT_DOMAIN_OWNER }}
@@ -69,10 +68,9 @@ jobs:
     name: Terraform lint
     permissions:
       contents: read
-    uses: WebbPulse/.github/.github/workflows/terraform-lint.yml@198ae54cb29413056a04a9a55ce25f19e631b5f3 # v3.71.0
+    uses: WebbPulse/.github/.github/workflows/terraform-lint.yml@v3
     with:
       working-directories: terraform
-      tooling-ref: 198ae54cb29413056a04a9a55ce25f19e631b5f3
 
   e2e-suite:
     name: E2E suite
@@ -81,7 +79,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: WebbPulse/.github/.github/workflows/python-ci.yml@198ae54cb29413056a04a9a55ce25f19e631b5f3 # v3.71.0
+    uses: WebbPulse/.github/.github/workflows/python-ci.yml@v3
     with:
       python-version: "3.13"
       working-directory: e2e
@@ -93,7 +91,6 @@ jobs:
       coverage-source: tests
       codeartifact-domain: webbpulse
       aws-region: us-west-2
-      tooling-ref: 198ae54cb29413056a04a9a55ce25f19e631b5f3
     secrets:
       role-to-assume: ${{ vars.CI_AWS_ROLE_ARN || vars.CODEARTIFACT_READ_ROLE_ARN }}
       codeartifact-domain-owner: ${{ vars.CODEARTIFACT_DOMAIN_OWNER }}
@@ -102,25 +99,22 @@ jobs:
     name: Workflow lint
     permissions:
       contents: read
-    uses: WebbPulse/.github/.github/workflows/workflow-lint.yml@198ae54cb29413056a04a9a55ce25f19e631b5f3 # v3.71.0
+    uses: WebbPulse/.github/.github/workflows/workflow-lint.yml@v3
     with:
-      tooling-ref: 198ae54cb29413056a04a9a55ce25f19e631b5f3
 
   dependency-pins:
     name: Dependency pins
     permissions:
       contents: read
-    uses: WebbPulse/.github/.github/workflows/dependency-pins.yml@198ae54cb29413056a04a9a55ce25f19e631b5f3 # v3.71.0
+    uses: WebbPulse/.github/.github/workflows/dependency-pins.yml@v3
     with:
-      tooling-ref: 198ae54cb29413056a04a9a55ce25f19e631b5f3
 
   standards:
     name: Standards
     permissions:
       contents: read
-    uses: WebbPulse/.github/.github/workflows/standards.yml@198ae54cb29413056a04a9a55ce25f19e631b5f3 # v3.71.0
+    uses: WebbPulse/.github/.github/workflows/standards.yml@v3
     with:
-      tooling-ref: 198ae54cb29413056a04a9a55ce25f19e631b5f3
 
   all-checks-passed:
     name: all-checks-passed
@@ -130,7 +124,7 @@ jobs:
     if: always()
     steps:
       - name: Fail unless every upstream job passed, and every job whose area changed ran
-        uses: WebbPulse/.github/actions/all-needs-passed@198ae54cb29413056a04a9a55ce25f19e631b5f3 # v3.71.0
+        uses: WebbPulse/.github/actions/all-needs-passed@v3
         with:
           needs-json: ${{ toJSON(needs) }}
           required-when-changed: |
