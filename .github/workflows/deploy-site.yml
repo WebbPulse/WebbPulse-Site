@@ -18,7 +18,7 @@ concurrency:
 jobs:
   deploy:
     name: Build and publish the site
-    uses: WebbPulse/.github/.github/workflows/spa-deploy.yml@198ae54cb29413056a04a9a55ce25f19e631b5f3 # v3.71.0
+    uses: WebbPulse/.github/.github/workflows/spa-deploy.yml@v3
     permissions:
       id-token: write
       contents: read

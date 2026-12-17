@@ -20,7 +20,7 @@ locals {
 
 module "company_site_dns" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/staging-dns"
-  version = "2.64.0"
+  version = "2.89.0"
 
   providers = {
     aws        = aws
@@ -34,7 +34,7 @@ module "company_site_dns" {
 
 module "company_site_certificate" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/acm-certificate"
-  version = "2.64.0"
+  version = "2.89.0"
 
   providers = {
     aws         = aws.us_east_1
@@ -53,15 +53,13 @@ module "company_site_gate" {
   count = local.company_site_gate_count
 
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/staging-access-gate"
-  version = "2.64.0"
+  version = "2.89.0"
 
   name             = "${local.prefix}-site"
   cookie_domain    = local.company_site_domain
   site_host        = local.company_site_domain
   additional_hosts = [local.company_site_www_host]
   allowed_emails   = var.staging_access_users
-
-  invite_login_url = "https://${local.company_site_domain}/"
 
   viewer_request_handler_js = local.company_site_handler_js
 }
@@ -82,7 +80,7 @@ resource "aws_cloudfront_function" "company_site" {
 
 module "company_site" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/spa-frontend"
-  version = "2.71.0"
+  version = "2.89.0"
 
   name    = "${local.prefix}-site"
   comment = "WebbPulse company site"
