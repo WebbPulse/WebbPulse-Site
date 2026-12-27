@@ -1,9 +1,13 @@
 """Fixtures for the post-deploy smoke of the company site.
 
-The reusable e2e workflow sets the `E2E_*` variables. The site is static, so the suite
-needs only its origin, its www host and, on staging, a minted access gate session. The
-gate cookies come from `webbpulse.e2e.gate`, which reads the signing key from SSM itself
-so the key never reaches the workflow or a test report.
+The reusable e2e workflow sets the `E2E_*` variables and `webbpulse.e2e` parses them. The
+site is static, so the run is the plugin's web-only shape: the workflow still requires an
+`E2E_API_BASE_URL`, which the Site's Environments set to its own origin, and `e2e_env`
+clears it before parsing so the plugin reads the run as having no API. Only the plugin's
+modules a static site needs are registered, because the full `webbpulse.e2e` plugin loads
+the API suite's fixtures, which import FastAPI. The gate cookies come from the shared
+`gate_cookies` fixture, which reads the signing key from SSM itself so the key never
+reaches the workflow or a test report.
 """
 
 from __future__ import annotations
@@ -15,27 +19,76 @@ from urllib.parse import urlsplit
 import boto3
 import httpx
 import pytest
-from webbpulse.e2e.gate import mint_gate_cookies
+from webbpulse.e2e import NO_ENVIRONMENT_REASON, WEB_ONLY, E2EEnvironment, environment_for_collection
 
 from tests.target import SiteTarget
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Iterator, Mapping
+
+    from webbpulse.e2e.gate import GateCookies
+
+pytest_plugins = ["webbpulse.e2e.gate"]
+
+API_VARIABLES: tuple[str, ...] = ("E2E_API_BASE_URL", "E2E_API_ID", "E2E_ACCESS_LOG_GROUP")
+
+
+def web_only_environ(source: Mapping[str, str]) -> dict[str, str]:
+    """The `E2E_*` environment as the plugin's web-only parse expects it.
+
+    Args:
+        source: The process environment the workflow set.
+
+    Returns:
+        A copy with `E2E_WEB_ONLY` set and the API variables cleared, or an empty mapping
+        when `E2E_ENVIRONMENT` is unset, so an unconfigured shell still skips.
+    """
+    if not source.get("E2E_ENVIRONMENT", "").strip():
+        return {}
+    return {**source, WEB_ONLY: "true", **dict.fromkeys(API_VARIABLES, "")}
 
 
 @pytest.fixture(scope="session")
-def site() -> SiteTarget:
-    """The deployed site, read from `E2E_WEB_BASE_URL` and `E2E_ENVIRONMENT`.
+def e2e_env() -> E2EEnvironment:
+    """The deployed site's environment, parsed by the shared plugin as a web-only run.
+
+    Returns:
+        The parsed environment.
+    """
+    env = environment_for_collection(web_only_environ(os.environ))
+    if env is None:
+        pytest.skip(NO_ENVIRONMENT_REASON)
+    return env
+
+
+@pytest.fixture(scope="session")
+def boto3_session(e2e_env: E2EEnvironment) -> boto3.Session:
+    """One boto3 session for the run, pinned to the environment's region, for the gate mint.
+
+    Args:
+        e2e_env: The parsed environment.
+
+    Returns:
+        The session.
+    """
+    return boto3.Session(region_name=e2e_env.aws_region)
+
+
+@pytest.fixture(scope="session")
+def site(e2e_env: E2EEnvironment) -> SiteTarget:
+    """The deployed site, from the environment's web origin and stage.
+
+    Args:
+        e2e_env: The parsed environment.
 
     Returns:
         The origin, hosts and environment of the deployed site.
     """
-    origin = os.environ["E2E_WEB_BASE_URL"].rstrip("/")
+    origin = e2e_env.web_base_url
     host = urlsplit(origin).hostname or ""
-    environment = os.environ.get("E2E_ENVIRONMENT", "staging")
-    portfolio = "portfolio.webbpulse.com" if environment == "production" else "staging.portfolio.webbpulse.com"
+    portfolio = "portfolio.webbpulse.com" if e2e_env.is_production else "staging.portfolio.webbpulse.com"
     return SiteTarget(
-        environment=environment,
+        environment=e2e_env.environment,
         origin=origin,
         host=host,
         www_host=f"www.{host}",
@@ -44,38 +97,16 @@ def site() -> SiteTarget:
 
 
 @pytest.fixture(scope="session")
-def gate_cookie_values(site: SiteTarget) -> dict[str, str]:
-    """Minted access gate cookies on staging, an empty mapping where there is no gate.
-
-    Args:
-        site: The deployed site, whose environment scopes the gate session.
-
-    Returns:
-        The gate cookie names mapped to their values.
-    """
-    parameter = os.environ.get("E2E_GATE_SIGNING_KEY_SSM_PARAMETER", "")
-    if not parameter:
-        return {}
-    cookies = mint_gate_cookies(
-        ssm_client=boto3.Session(region_name=os.environ.get("E2E_AWS_REGION", "us-west-2")).client("ssm"),
-        parameter_name=parameter,
-        key_pair_id=os.environ["E2E_GATE_KEY_PAIR_ID"],
-        domain=os.environ["E2E_GATE_COOKIE_DOMAIN"],
-        environment=site.environment,
-    )
-    return dict(cookies.as_httpx_cookies())
-
-
-@pytest.fixture(scope="session")
-def http(gate_cookie_values: dict[str, str]) -> Iterator[httpx.Client]:
+def http(gate_cookies: GateCookies | None) -> Iterator[httpx.Client]:
     """A client that never follows redirects and sends the gate session when there is one.
 
     Args:
-        gate_cookie_values: The gate cookies to send, empty where there is no gate.
+        gate_cookies: The minted gate session, None where there is no gate.
 
     Yields:
         The HTTP client, closed when the session ends.
     """
-    headers = {"cookie": "; ".join(f"{name}={value}" for name, value in gate_cookie_values.items())}
-    with httpx.Client(follow_redirects=False, timeout=20.0, headers=headers if gate_cookie_values else None) as client:
+    values = gate_cookies.as_httpx_cookies() if gate_cookies is not None else {}
+    headers = {"cookie": "; ".join(f"{name}={value}" for name, value in values.items())} if values else None
+    with httpx.Client(follow_redirects=False, timeout=20.0, headers=headers) as client:
         yield client
