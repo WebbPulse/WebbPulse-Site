@@ -4,10 +4,10 @@ The reusable e2e workflow sets the `E2E_*` variables and `webbpulse.e2e` parses 
 site is static, so the run is the plugin's web-only shape: the workflow still requires an
 `E2E_API_BASE_URL`, which the Site's Environments set to its own origin, and `e2e_env`
 clears it before parsing so the plugin reads the run as having no API. Only the plugin's
-modules a static site needs are registered, because the full `webbpulse.e2e` plugin loads
-the API suite's fixtures, which import FastAPI. The gate cookies come from the shared
-`gate_cookies` fixture, which reads the signing key from SSM itself so the key never
-reaches the workflow or a test report.
+modules a static site needs are registered, the gate, the browser and the page budget,
+because the full `webbpulse.e2e` plugin loads the API suite's fixtures, which import
+FastAPI. The gate cookies come from the shared `gate_cookies` fixture, which reads the
+signing key from SSM itself so the key never reaches the workflow or a test report.
 """
 
 from __future__ import annotations
@@ -21,14 +21,16 @@ import httpx
 import pytest
 from webbpulse.e2e import NO_ENVIRONMENT_REASON, WEB_ONLY, E2EEnvironment, environment_for_collection
 
+from tests.budget import site_request_filter
 from tests.target import SiteTarget
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
 
     from webbpulse.e2e.gate import GateCookies
+    from webbpulse.e2e.page_budget import RequestFilter
 
-pytest_plugins = ["webbpulse.e2e.gate"]
+pytest_plugins = ["webbpulse.e2e.gate", "webbpulse.e2e.browser", "webbpulse.e2e.page_budget"]
 
 API_VARIABLES: tuple[str, ...] = ("E2E_API_BASE_URL", "E2E_API_ID", "E2E_ACCESS_LOG_GROUP")
 
@@ -110,3 +112,16 @@ def http(gate_cookies: GateCookies | None) -> Iterator[httpx.Client]:
     headers = {"cookie": "; ".join(f"{name}={value}" for name, value in values.items())} if values else None
     with httpx.Client(follow_redirects=False, timeout=20.0, headers=headers) as client:
         yield client
+
+
+@pytest.fixture(scope="session")
+def page_budget_request_filter(site: SiteTarget) -> RequestFilter:
+    """The Site origin's own requests, which the page budget counts in place of API calls.
+
+    Args:
+        site: The deployed site.
+
+    Returns:
+        The request filter.
+    """
+    return site_request_filter(site.origin)
