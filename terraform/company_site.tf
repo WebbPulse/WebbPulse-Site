@@ -53,7 +53,7 @@ module "company_site_gate" {
   count = local.company_site_gate_count
 
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/staging-access-gate"
-  version = "2.97.0"
+  version = "2.98.0"
 
   name             = "${local.prefix}-site"
   cookie_domain    = local.company_site_domain
@@ -82,7 +82,7 @@ resource "aws_cloudfront_function" "company_site" {
 
 module "company_site" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/spa-frontend"
-  version = "2.95.2"
+  version = "2.98.0"
 
   name    = "${local.prefix}-site"
   comment = "WebbPulse company site"
