@@ -20,12 +20,12 @@ import boto3
 import httpx
 import pytest
 from webbpulse.e2e import NO_ENVIRONMENT_REASON, WEB_ONLY, E2EEnvironment, environment_for_collection
+from webbpulse.e2e.reporting import withhold_frame_values
 
 from tests.budget import site_request_filter
 from tests.target import SiteTarget
 
 if TYPE_CHECKING:
-    import pathlib
     from collections.abc import Iterator, Mapping
 
     from webbpulse.e2e.gate import GateCookies
@@ -34,6 +34,35 @@ if TYPE_CHECKING:
 pytest_plugins = ["webbpulse.e2e.gate", "webbpulse.e2e.browser", "webbpulse.e2e.page_budget"]
 
 API_VARIABLES: tuple[str, ...] = ("E2E_API_BASE_URL", "E2E_API_ID", "E2E_ACCESS_LOG_GROUP")
+LOCAL_ENVIRONMENT: str = "local"
+
+
+def is_deployed_run(source: Mapping[str, str]) -> bool:
+    """Whether this run targets a deployed environment, whose gate session is live.
+
+    An unset `E2E_ENVIRONMENT` counts as deployed, as it does in the shared plugin, so a run
+    that forgot to say which environment it targets still keeps values out of its report.
+
+    Args:
+        source: The process environment the workflow set.
+
+    Returns:
+        False only when `E2E_ENVIRONMENT` is `local`.
+    """
+    return source.get("E2E_ENVIRONMENT", "").strip().lower() != LOCAL_ENVIRONMENT
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Keep argument and local values out of a deployed run's tracebacks.
+
+    The full `webbpulse.e2e` plugin does this itself, but the Site registers only its gate,
+    browser and page budget modules, so it applies `withhold_frame_values` here instead.
+
+    Args:
+        config: The pytest config, changed in place on a deployed run.
+    """
+    if is_deployed_run(os.environ):
+        withhold_frame_values(config)
 
 
 def web_only_environ(source: Mapping[str, str]) -> dict[str, str]:
@@ -62,24 +91,6 @@ def e2e_env() -> E2EEnvironment:
     if env is None:
         pytest.skip(NO_ENVIRONMENT_REASON)
     return env
-
-
-@pytest.fixture(scope="session")
-def browser_artifacts_dir(tmp_path_factory: pytest.TempPathFactory) -> pathlib.Path:
-    """A private temporary directory for the browser plugin's traces and screenshots.
-
-    Overrides the shared plugin's fixture of the same name for SEC-88. The plugin defaults
-    to `e2e-browser-artifacts` under the working directory, which the shared e2e workflow
-    uploads as a public artifact, and a Playwright trace holds the signed gate cookies.
-    Remove this override when the webbpulse release with the SEC-88 fix lands.
-
-    Args:
-        tmp_path_factory: Pytest's session temporary-directory factory.
-
-    Returns:
-        A fresh directory under pytest's base temporary directory, outside `e2e/`.
-    """
-    return tmp_path_factory.mktemp("browser-artifacts")
 
 
 @pytest.fixture(scope="session")
