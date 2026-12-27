@@ -95,6 +95,40 @@ export function assemblePage(parts: PageParts): string {
   );
 }
 
+/** The document title of the not-found page. */
+export const NOT_FOUND_TITLE = 'Page not found | WebbPulse';
+
+const TITLE_TAG = /<title>[^<]*<\/title>/;
+const CANONICAL_TAG = /\s*<link\s+rel="canonical"[^>]*>/;
+const OG_URL_TAG = /\s*<meta\s+property="og:url"[^>]*>/;
+
+/**
+ * Turns the landing page's template into the not-found page's: retitles it,
+ * drops the canonical and og:url tags that name the landing page, and marks it
+ * noindex, so the page CloudFront serves for a 404 is never indexed as home.
+ *
+ * @param template - The `index.html` Vite emitted.
+ * @returns The template for `404.html`, ready for {@link assemblePage}.
+ * @throws Error when the template has no title or no canonical link to
+ *   replace.
+ */
+export function notFoundTemplate(template: string): string {
+  if (!TITLE_TAG.test(template)) {
+    throw new Error('dist/index.html has no <title> to replace');
+  }
+  if (!CANONICAL_TAG.test(template)) {
+    throw new Error('dist/index.html has no canonical link to drop');
+  }
+  return template
+    .replace(TITLE_TAG, () => `<title>${NOT_FOUND_TITLE}</title>`)
+    .replace(CANONICAL_TAG, '')
+    .replace(OG_URL_TAG, '')
+    .replace(
+      '</head>',
+      () => '  <meta name="robots" content="noindex" />\n  </head>'
+    );
+}
+
 /**
  * Lists every file the error reporting entry loads: the entry itself and each
  * chunk it imports, statically or dynamically, transitively.

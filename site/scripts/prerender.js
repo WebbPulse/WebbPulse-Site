@@ -1,5 +1,7 @@
 /**
- * Render the page to HTML at build time and write it into dist/index.html.
+ * Render the page to HTML at build time and write it into dist/index.html,
+ * and the not-found page into dist/404.html, which CloudFront serves with a
+ * 404 status for any missing key.
  * The page has no interactive parts, so the client bundle is dropped and the
  * stylesheet is inlined: the site ships as one HTML file plus static assets.
  * When VITE_ERROR_REPORTING_DSN is set, the small error reporting entry and
@@ -13,13 +15,16 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = `${root}dist`;
 const ssrDir = `${root}dist-ssr`;
 const indexPath = `${dist}/index.html`;
+const notFoundPath = `${dist}/404.html`;
 const manifestDir = `${dist}/.vite`;
 
 const {
   assemblePage,
   hasDsn,
+  notFoundTemplate,
   parseManifest,
   render,
+  renderNotFound,
   reportingFiles,
   stylesheetPaths,
 } = await import(`${ssrDir}/entry-server.js`);
@@ -42,15 +47,23 @@ if (hasDsn(env.VITE_ERROR_REPORTING_DSN)) {
 }
 const [reportingEntry] = kept;
 
+const reportingScript =
+  reportingEntry === undefined ? undefined : `/${reportingEntry}`;
 const html = assemblePage({
   template,
   appHtml: render(),
   stylesheets,
-  reportingScript:
-    reportingEntry === undefined ? undefined : `/${reportingEntry}`,
+  reportingScript,
+});
+const notFoundHtml = assemblePage({
+  template: notFoundTemplate(template),
+  appHtml: renderNotFound(),
+  stylesheets,
+  reportingScript,
 });
 
 await writeFile(indexPath, html);
+await writeFile(notFoundPath, notFoundHtml);
 for (const name of await readdir(`${dist}/assets`)) {
   const isBundle = name.endsWith('.js') || name.endsWith('.css');
   if (isBundle && !kept.has(`assets/${name}`)) {
@@ -64,6 +77,6 @@ await rm(manifestDir, { recursive: true, force: true });
 await rm(ssrDir, { recursive: true, force: true });
 console.log(
   kept.size === 0
-    ? 'Prerendered dist/index.html'
-    : `Prerendered dist/index.html with error reporting (${kept.size} files)`
+    ? 'Prerendered dist/index.html and dist/404.html'
+    : `Prerendered dist/index.html and dist/404.html with error reporting (${kept.size} files)`
 );
