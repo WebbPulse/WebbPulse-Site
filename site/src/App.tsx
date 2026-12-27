@@ -4,7 +4,8 @@ import {
   PRODUCTS,
   type Product,
 } from './content';
-import { HeroPulse, PulseMark } from './PulseMark';
+import { HeroPulse } from './PulseMark';
+import { SiteFooter, SiteHeader } from './SiteChrome';
 
 /**
  * One product entry in the products ledger.
@@ -56,30 +57,7 @@ function ProductEntry({ product, index }: { product: Product; index: number }) {
 export default function App() {
   return (
     <>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-      <header className="site-header">
-        <div className="wrap header-row">
-          <a className="wordmark" href="/" aria-label="WebbPulse home">
-            <PulseMark className="wordmark-mark" />
-            <span>WebbPulse</span>
-          </a>
-          <nav aria-label="Sections">
-            <ul className="nav-list">
-              <li>
-                <a href="#products">Products</a>
-              </li>
-              <li>
-                <a href="#about">About</a>
-              </li>
-              <li>
-                <a href="#contact">Contact</a>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader sectionBase="" />
 
       <main id="main">
         <section className="hero wrap" aria-labelledby="hero-title">
@@ -160,15 +138,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="wrap footer-row">
-          <span className="wordmark small">
-            <PulseMark className="wordmark-mark" />
-            <span>WebbPulse</span>
-          </span>
-          <span>© WebbPulse</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
