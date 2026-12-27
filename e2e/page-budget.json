@@ -1,6 +1,14 @@
 {
   "runs": 5,
   "pages": {
-    "home": {"max_ready_ms": 4000, "max_lcp_ms": 4000}
+    "home": {"max_ready_ms": 1500, "max_lcp_ms": 1500}
+  },
+  "baseline": {
+    "run_id": 52076158421,
+    "runner": "ubuntu24",
+    "date": "2026-12-27",
+    "pages": {
+      "home": {"ready_ms": 378, "lcp_ms": 316, "inp_ms": null}
+    }
   }
 }
