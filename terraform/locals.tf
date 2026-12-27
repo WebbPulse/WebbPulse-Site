@@ -11,5 +11,10 @@ locals {
 
   workload_dns_role_arn = var.environment == "production" ? var.route53_write_role_arn : ""
 
-  repository_subject = "repo:WebbPulse@185014056/WebbPulse-Site@1431798864"
+  github_repository = {
+    owner    = "WebbPulse"
+    owner_id = 185014056
+    name     = "WebbPulse-Site"
+    id       = 1431798864
+  }
 }
