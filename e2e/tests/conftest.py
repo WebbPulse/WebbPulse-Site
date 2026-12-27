@@ -25,6 +25,7 @@ from tests.budget import site_request_filter
 from tests.target import SiteTarget
 
 if TYPE_CHECKING:
+    import pathlib
     from collections.abc import Iterator, Mapping
 
     from webbpulse.e2e.gate import GateCookies
@@ -61,6 +62,24 @@ def e2e_env() -> E2EEnvironment:
     if env is None:
         pytest.skip(NO_ENVIRONMENT_REASON)
     return env
+
+
+@pytest.fixture(scope="session")
+def browser_artifacts_dir(tmp_path_factory: pytest.TempPathFactory) -> pathlib.Path:
+    """A private temporary directory for the browser plugin's traces and screenshots.
+
+    Overrides the shared plugin's fixture of the same name for SEC-88. The plugin defaults
+    to `e2e-browser-artifacts` under the working directory, which the shared e2e workflow
+    uploads as a public artifact, and a Playwright trace holds the signed gate cookies.
+    Remove this override when the webbpulse release with the SEC-88 fix lands.
+
+    Args:
+        tmp_path_factory: Pytest's session temporary-directory factory.
+
+    Returns:
+        A fresh directory under pytest's base temporary directory, outside `e2e/`.
+    """
+    return tmp_path_factory.mktemp("browser-artifacts")
 
 
 @pytest.fixture(scope="session")
