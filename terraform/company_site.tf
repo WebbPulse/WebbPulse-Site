@@ -53,7 +53,7 @@ module "company_site_gate" {
   count = local.company_site_gate_count
 
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/staging-access-gate"
-  version = "2.95.2"
+  version = "2.97.0"
 
   name             = "${local.prefix}-site"
   cookie_domain    = local.company_site_domain
@@ -62,6 +62,8 @@ module "company_site_gate" {
   allowed_emails   = var.staging_access_users
 
   viewer_request_handler_js = local.company_site_handler_js
+
+  ci_reader_parameters = ["signing_key"]
 }
 
 resource "aws_cloudfront_function" "company_site" {
