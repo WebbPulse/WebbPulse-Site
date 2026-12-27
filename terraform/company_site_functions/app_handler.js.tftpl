@@ -54,41 +54,23 @@ function isPortfolioPath(uri) {
 
 /**
  * CloudFront viewer-request handler for the company site distribution.
- * Sends ${www_host} to ${canonical_host}, sends old portfolio paths to
- * ${portfolio_host}, serves the page and its static files from the bucket, and
- * answers any other extensionless path with a 404, since the site is one page.
+ * Sends ${www_host} to ${canonical_host} and old portfolio paths to
+ * ${portfolio_host}, and passes every other request to the bucket, where the
+ * distribution answers a missing key with the prerendered 404 page.
  * @param {object} event CloudFront Functions viewer-request event.
- * @returns {object} A redirect or 404 response, otherwise the unchanged request.
+ * @returns {object} A redirect response, otherwise the unchanged request.
  */
 function appHandler(event) {
   var request = event.request;
-  var uri = request.uri;
   var host = request.headers.host ? request.headers.host.value.toLowerCase() : "";
 
   if (host === "${www_host}") {
     return siteRedirect("https://${canonical_host}", request);
   }
 
-  if (isPortfolioPath(uri)) {
+  if (isPortfolioPath(request.uri)) {
     return siteRedirect("https://${portfolio_host}", request);
   }
 
-  if (uri === "/" || uri === "/index.html") {
-    return request;
-  }
-
-  var lastSegment = uri.slice(uri.lastIndexOf("/") + 1);
-  if (lastSegment.indexOf(".") !== -1) {
-    return request;
-  }
-
-  return {
-    statusCode: 404,
-    statusDescription: "Not Found",
-    headers: {
-      "content-type": { value: "text/html; charset=utf-8" },
-      "cache-control": { value: "max-age=300" },
-    },
-    body: '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found - WebbPulse</title><style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:32rem;margin:20vh auto;padding:0 16px;line-height:1.5}</style></head><body><h1>Page not found</h1><p>There is nothing at this address. <a href="/">Go to the WebbPulse home page</a>.</p></body></html>',
-  };
+  return request;
 }

@@ -69,7 +69,7 @@ resource "aws_cloudfront_function" "company_site" {
 
   name    = "${local.prefix}-site-viewer-request"
   runtime = "cloudfront-js-2.0"
-  comment = "Redirects www and old portfolio paths, returns 404 for unknown pages."
+  comment = "Redirects www and old portfolio paths."
   publish = true
 
   code = join("\n", [
@@ -89,6 +89,7 @@ module "company_site" {
   acm_certificate_arn = module.company_site_certificate.certificate_arn
 
   viewer_request_function_arn = one(aws_cloudfront_function.company_site[*].arn)
+  not_found_page_path         = "/404.html"
 
   security_headers = {
     content_security_policy = { mode = "enforce" }

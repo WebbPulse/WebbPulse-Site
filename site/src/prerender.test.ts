@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   assemblePage,
+  NOT_FOUND_TITLE,
+  notFoundTemplate,
   parseManifest,
   reportingFiles,
   stylesheetPaths,
@@ -131,5 +133,48 @@ describe('parseManifest', () => {
     ['imports that are not strings', { a: { file: 'a.js', imports: [1] } }],
   ])('rejects %s', (_name, json) => {
     expect(() => parseManifest(json)).toThrow('build manifest');
+  });
+});
+
+const HEAD_TEMPLATE = [
+  '<!doctype html>',
+  '<html>',
+  '  <head>',
+  '    <title>WebbPulse | Software products</title>',
+  '    <link rel="canonical" href="https://webbpulse.com/" />',
+  '    <meta property="og:url" content="https://webbpulse.com/" />',
+  '  </head>',
+  '  <body>',
+  '    <div id="root"></div>',
+  '  </body>',
+  '</html>',
+].join('\n');
+
+describe('notFoundTemplate', () => {
+  it('retitles the page and marks it noindex', () => {
+    const html = notFoundTemplate(HEAD_TEMPLATE);
+    expect(html).toContain(`<title>${NOT_FOUND_TITLE}</title>`);
+    expect(html).toContain(
+      '<meta name="robots" content="noindex" />\n  </head>'
+    );
+  });
+
+  it('drops the tags that name the landing page', () => {
+    const html = notFoundTemplate(HEAD_TEMPLATE);
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).not.toContain('og:url');
+    expect(html).toContain('<div id="root"></div>');
+  });
+
+  it('refuses a template with no title', () => {
+    expect(() =>
+      notFoundTemplate(HEAD_TEMPLATE.replace(/<title>.*<\/title>/, ''))
+    ).toThrow('no <title>');
+  });
+
+  it('refuses a template with no canonical link', () => {
+    expect(() =>
+      notFoundTemplate(HEAD_TEMPLATE.replace(/<link rel="canonical"[^>]*>/, ''))
+    ).toThrow('no canonical link');
   });
 });

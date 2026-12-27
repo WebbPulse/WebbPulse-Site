@@ -55,6 +55,8 @@ jobs:
       e2e-directory: tests
       install-command: uv sync --locked --only-group e2e
       pytest-args: "-p no:cacheprovider"
+      browser-channel: chromium
+      page-budget-config: page-budget.json
       codeartifact-domain: webbpulse
       read-only-environments: "production,staging"
       zap-baseline: true
