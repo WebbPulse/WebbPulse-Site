@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches: [staging]
 
 permissions:
   contents: read
@@ -16,16 +18,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      site: ${{ steps.filter.outputs.site }}
-      e2e: ${{ steps.filter.outputs.e2e }}
+      site: ${{ github.event_name == 'push' && 'true' || steps.filter.outputs.site }}
+      e2e: ${{ github.event_name == 'push' && 'true' || steps.filter.outputs.e2e }}
     steps:
       - name: Check out the repository
+        if: github.event_name != 'push'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Detect changed paths
         id: filter
+        if: github.event_name != 'push'
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           filters: |
@@ -100,6 +104,8 @@ jobs:
     permissions:
       contents: read
     uses: WebbPulse/.github/.github/workflows/workflow-lint.yml@v3
+    with:
+      zizmor-audits: template-injection
 
   dependency-pins:
     name: Dependency pins

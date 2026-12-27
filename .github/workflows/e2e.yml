@@ -57,6 +57,7 @@ jobs:
       pytest-args: "-p no:cacheprovider"
       browser-channel: chromium
       page-budget-config: page-budget.json
+      enforce-page-budget: true
       codeartifact-domain: webbpulse
       read-only-environments: "production,staging"
       zap-baseline: true

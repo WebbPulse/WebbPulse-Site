@@ -1,0 +1,41 @@
+name: Promote
+
+on:
+  workflow_run:
+    workflows: [E2E, CI]
+    types: [completed]
+  check_run:
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  promote:
+    name: Promote green staging to main
+    if: >-
+      (github.event_name == 'workflow_run'
+        && github.event.workflow_run.head_repository.full_name == github.repository
+        && ((github.event.workflow_run.name == 'E2E'
+              && github.event.workflow_run.head_branch == 'staging'
+              && github.event.workflow_run.conclusion == 'success')
+            || (github.event.workflow_run.name == 'CI'
+              && github.event.workflow_run.head_branch == 'staging'
+              && github.event.workflow_run.event == 'push'
+              && github.event.workflow_run.conclusion == 'success')))
+      || (github.event_name == 'check_run'
+        && github.event.check_run.app.slug != 'github-actions'
+        && (startsWith(github.event.check_run.check_suite.head_branch, 'release/')
+          || github.event.check_run.check_suite.head_branch == 'staging'))
+      || (github.event_name == 'workflow_dispatch'
+        && github.ref == 'refs/heads/main')
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      checks: read
+      statuses: write
+    uses: WebbPulse/.github/.github/workflows/promote.yml@v3
+    with:
+      production-workflows: deploy-site.yml
+      e2e-workflow: e2e.yml
