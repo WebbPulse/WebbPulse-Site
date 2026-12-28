@@ -1,5 +1,7 @@
 /**
  * Rebuilds the request query string for a redirect, preserving multi-value parameters.
+ * CloudFront Functions hand over query keys and values still percent-encoded as the
+ * viewer sent them, so they are joined as given and never encoded a second time.
  * @param {object} request CloudFront Functions viewer-request request.
  * @returns {string} The query string with a leading ?, or an empty string.
  */
@@ -8,13 +10,12 @@ function siteQueryString(request) {
   var qs = request.querystring || {};
   for (var k in qs) {
     var entry = qs[k];
-    var ek = encodeURIComponent(k);
     if (entry.multiValue) {
       for (var i = 0; i < entry.multiValue.length; i++) {
-        parts.push(ek + "=" + encodeURIComponent(entry.multiValue[i].value));
+        parts.push(k + "=" + entry.multiValue[i].value);
       }
     } else {
-      parts.push(ek + "=" + encodeURIComponent(entry.value));
+      parts.push(k + "=" + entry.value);
     }
   }
   return parts.length ? "?" + parts.join("&") : "";

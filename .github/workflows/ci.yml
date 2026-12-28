@@ -35,6 +35,7 @@ jobs:
           filters: |
             site:
               - 'site/**'
+              - 'terraform/company_site_functions/**'
               - '.github/workflows/ci.yml'
             e2e:
               - 'e2e/**'
