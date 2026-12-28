@@ -1,9 +1,4 @@
-import {
-  CONTACT_LINKS,
-  PORTFOLIO_URL,
-  PRODUCTS,
-  type Product,
-} from './content';
+import { CONTACT_LINKS, PRODUCTS, type Product } from './content';
 import { HeroPulse } from './PulseMark';
 import { SiteFooter, SiteHeader } from './SiteChrome';
 
@@ -99,17 +94,9 @@ export default function App() {
           </h2>
           <div className="prose">
             <p>
-              WebbPulse was founded by Tyler Webb, a software engineer, and is
-              not yet a registered company. It builds and operates its own
-              products and adds new ones as they are ready.
+              WebbPulse builds and operates its own products and adds new ones
+              as they are ready. It is not yet a registered company.
             </p>
-            <p>
-              The founder&apos;s background and writing are on the portfolio
-              site.
-            </p>
-            <a className="text-link" href={PORTFOLIO_URL}>
-              portfolio.webbpulse.com<span aria-hidden="true"> →</span>
-            </a>
           </div>
         </section>
 
