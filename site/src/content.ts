@@ -17,8 +17,6 @@ export interface ContactLink {
 
 export const SITE_URL = 'https://webbpulse.com/';
 
-export const PORTFOLIO_URL = 'https://portfolio.webbpulse.com';
-
 export const PRODUCTS: Product[] = [
   {
     name: 'Standupless',
@@ -44,7 +42,7 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export const CONTACT_EMAIL = 'tyler@webbpulse.com';
+export const CONTACT_EMAIL = 'support@webbpulse.com';
 
 export const CONTACT_LINKS: ContactLink[] = [
   {
