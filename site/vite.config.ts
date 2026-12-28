@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { bundleBudgetPlugin } from '@webbpulse/bundle-budget';
 
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react()],
+  plugins: [react(), bundleBudgetPlugin()],
   server: {
     port: 5174,
     host: true,
