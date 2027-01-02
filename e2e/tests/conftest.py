@@ -19,7 +19,9 @@ from urllib.parse import urlsplit
 import boto3
 import httpx
 import pytest
+from _pytest.capture import CaptureManager
 from webbpulse.e2e import NO_ENVIRONMENT_REASON, WEB_ONLY, E2EEnvironment, environment_for_collection
+from webbpulse.e2e.masking import install_capture_manager
 from webbpulse.e2e.reporting import withhold_frame_values
 
 from tests.budget import site_request_filter
@@ -53,16 +55,24 @@ def is_deployed_run(source: Mapping[str, str]) -> bool:
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    """Keep argument and local values out of a deployed run's tracebacks.
+    """Mask the gate session in the Actions log and keep values out of a deployed run's tracebacks.
 
-    The full `webbpulse.e2e` plugin does this itself, but the Site registers only its gate,
-    browser and page budget modules, so it applies `withhold_frame_values` here instead.
+    The full `webbpulse.e2e` plugin does both itself, but the Site registers only its gate,
+    browser and page budget modules, so it does them here. Without the capture manager,
+    pytest captures the mask commands and the runner never sees them.
 
     Args:
         config: The pytest config, changed in place on a deployed run.
     """
+    capture = config.pluginmanager.getplugin("capturemanager")
+    install_capture_manager(capture if isinstance(capture, CaptureManager) else None)
     if is_deployed_run(os.environ):
         withhold_frame_values(config)
+
+
+def pytest_unconfigure() -> None:
+    """Forget the capture manager, which ends with the run."""
+    install_capture_manager(None)
 
 
 def web_only_environ(source: Mapping[str, str]) -> dict[str, str]:
